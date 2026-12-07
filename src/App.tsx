@@ -65,7 +65,7 @@ type SortKey = "recent" | "five" | "seven" | "email"
 const AUTO_REFRESH_KEY = "gar.autoRefresh"
 const SORT_KEY = "gar.sort"
 
-const isProblem = (a: Account) => a.status === "invalid" || a.status === "forbidden" || a.status === "error"
+const isProblem = (a: Account) => a.status === "invalid" || a.status === "forbidden" || a.status === "ineligible" || a.status === "error"
 
 /** 账号所有分组中某个窗口的最小剩余比例 */
 function minWindow(a: Account, k: "fiveH" | "sevenD") {

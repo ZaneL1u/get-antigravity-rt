@@ -22,6 +22,8 @@ pub enum AccountStatus {
     Invalid,
     /// 403 from Cloud Code (banned / needs verification / region)
     Forbidden,
+    /// RT works, but Google won't grant this account an Antigravity tier (region etc.)
+    Ineligible,
     /// transient error (network etc.)
     Error,
 }
@@ -32,6 +34,7 @@ impl AccountStatus {
             AccountStatus::Ok => "正常",
             AccountStatus::Invalid => "RT 失效",
             AccountStatus::Forbidden => "受限",
+            AccountStatus::Ineligible => "无资格",
             AccountStatus::Error => "检测失败",
             AccountStatus::Unknown => "未检测",
         }

@@ -4,7 +4,7 @@ import { demoInvoke } from "./demo"
 const invoke: typeof tauriInvoke = (cmd, args) =>
   import.meta.env.VITE_DEMO === "1" ? demoInvoke(cmd, args as Record<string, unknown>) : tauriInvoke(cmd, args)
 
-export type AccountStatus = "unknown" | "ok" | "invalid" | "forbidden" | "error"
+export type AccountStatus = "unknown" | "ok" | "invalid" | "forbidden" | "ineligible" | "error"
 
 export interface QuotaBucket {
   bucket_id: string

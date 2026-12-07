@@ -1350,7 +1350,7 @@ dependencies = [
 
 [[package]]
 name = "gar-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "arboard",
  "chrono",
@@ -1365,7 +1365,7 @@ dependencies = [
 
 [[package]]
 name = "gar-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1480,7 +1480,7 @@ dependencies = [
 
 [[package]]
 name = "get-antigravity-rt"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dirs 6.0.0",
  "gar-core",

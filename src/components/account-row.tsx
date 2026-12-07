@@ -82,7 +82,13 @@ export function AccountRow({
       <div className="min-w-0">
         {groups.length === 0 ? (
           <div className="text-xs text-muted-foreground">
-            {a.status === "invalid" ? "需要重新授权" : a.checked_at ? "暂无额度数据" : "尚未检测额度"}
+            {a.status === "invalid"
+              ? "需要重新授权"
+              : a.status === "ineligible"
+                ? "RT 有效，但账号无 Antigravity 资格"
+                : a.checked_at
+                  ? "暂无额度数据"
+                  : "尚未检测额度"}
           </div>
         ) : (
           <div className="flex flex-col gap-2">

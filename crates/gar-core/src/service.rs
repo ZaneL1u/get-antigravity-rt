@@ -205,6 +205,22 @@ pub async fn refresh_account(store: &Store, cache: &TokenCache, id: &str) -> Res
     let mut tier = None;
     let mut raw_tier = None;
     match google::load_code_assist(&at).await {
+        Ok(p) if p.tier.is_none() && !p.ineligible.is_empty() => {
+            // RT is fine; Google just won't give this account a tier → quota calls would 403
+            let msg = google::explain_ineligible(&p.ineligible[0]);
+            return finish(
+                AccountStatus::Ineligible,
+                Some(msg),
+                Box::new(move |a| {
+                    a.tier = None;
+                    a.raw_tier = None;
+                    if let Some(prof) = profile {
+                        a.name = prof.name.or(a.name.take());
+                        a.picture = prof.picture.or(a.picture.take());
+                    }
+                }),
+            );
+        }
         Ok(p) => {
             if p.project_id.is_some() {
                 project_id = p.project_id;

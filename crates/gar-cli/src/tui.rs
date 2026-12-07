@@ -331,6 +331,7 @@ fn status_style(s: &AccountStatus) -> (String, Color) {
         AccountStatus::Ok => ("● 正常".into(), GOOD),
         AccountStatus::Invalid => ("● RT 失效".into(), BAD),
         AccountStatus::Forbidden => ("● 受限".into(), WARN),
+        AccountStatus::Ineligible => ("● 无资格".into(), WARN),
         AccountStatus::Error => ("● 失败".into(), DIM),
         AccountStatus::Unknown => ("○ 未检测".into(), DIM),
     }

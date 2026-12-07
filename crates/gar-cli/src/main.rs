@@ -186,11 +186,23 @@ pub async fn login(store: &Store, cache: &TokenCache, hint: Option<String>, no_o
     } else {
         println!("{}", acc.refresh_token);
     }
-    // best effort: show usage right away (stderr only)
-    if let Ok(Ok(a)) =
-        tokio::time::timeout(std::time::Duration::from_secs(20), service::refresh_account(store, cache, &acc.id)).await
-    {
-        eprintln!("  {}", summary_line(&a));
+    if !std::io::stdout().is_terminal() {
+        eprintln!(
+            "  RT 已输出到 stdout（被变量 / 管道接收了，所以屏幕上看不到），例如 {} 查看",
+            epaint("1", "echo \"$RT\"")
+        );
+    }
+    // best effort: check the account right away (stderr only; does not affect the RT above)
+    eprintln!("{}", epaint("2", "检测账号额度…"));
+    match tokio::time::timeout(std::time::Duration::from_secs(20), service::refresh_account(store, cache, &acc.id)).await {
+        Ok(Ok(a)) => {
+            eprintln!("  {}", summary_line(&a));
+            if a.status != AccountStatus::Ok {
+                eprintln!("  {}", epaint("2", "↑ 这是账号本身的额度检测结果，不影响上面已经拿到的 RT"));
+            }
+        }
+        Ok(Err(e)) => eprintln!("  额度检测失败：{e}（不影响已拿到的 RT）"),
+        Err(_) => eprintln!("  额度检测超时（不影响已拿到的 RT）"),
     }
     Ok(())
 }
@@ -208,7 +220,12 @@ pub async fn run_login(store: &Store, cache: &TokenCache, hint: Option<&str>, no
     eprintln!("等待回调…（10 分钟内有效，Ctrl+C 取消）");
     let tokens = oauth::wait(flow).await?;
     let acc = service::save_oauth_tokens(store, cache, tokens).await?;
-    eprintln!("{} {} 已保存，桌面版会同步显示", epaint("32", "✓"), acc.email);
+    eprintln!(
+        "{} 已拿到 {} 的 refresh token（{}），已保存，桌面版会同步显示",
+        epaint("32", "✓"),
+        acc.email,
+        service::mask_token(&acc.refresh_token)
+    );
     Ok(acc)
 }
 
@@ -231,7 +248,7 @@ fn summary_line(a: &Account) -> String {
         match a.status {
             AccountStatus::Ok => "32",
             AccountStatus::Invalid => "31",
-            AccountStatus::Forbidden => "33",
+            AccountStatus::Forbidden | AccountStatus::Ineligible => "33",
             _ => "2",
         },
         "●",
@@ -314,11 +331,15 @@ async fn refresh(store: &Store, email: Option<String>, all: bool) -> Result<(), 
         });
     }
     let mut bad = 0;
+    let mut invalid = 0;
     while let Some(r) = set.join_next().await {
         match r.unwrap() {
             Ok(a) => {
                 if a.status != AccountStatus::Ok {
                     bad += 1;
+                }
+                if a.status == AccountStatus::Invalid {
+                    invalid += 1;
                 }
                 println!("{}", summary_line(&a));
             }
@@ -329,7 +350,8 @@ async fn refresh(store: &Store, email: Option<String>, all: bool) -> Result<(), 
         }
     }
     if bad > 0 {
-        eprintln!("{}（RT 失效的用 gar login --hint <邮箱> 重新授权）", epaint("33", &format!("{bad} 个账号需要处理")));
+        let tip = if invalid > 0 { "（RT 失效的用 gar login --hint <邮箱> 重新授权）" } else { "" };
+        eprintln!("{}{tip}", epaint("33", &format!("{bad} 个账号需要处理")));
     }
     Ok(())
 }

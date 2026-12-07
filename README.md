@@ -37,7 +37,7 @@ Windows PowerShell：
 $rt = irm https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/get-rt.ps1 | iex
 ```
 
-浏览器会自动打开 Google 登录页，授权完成后 RT 就在变量里了。账号同时会保存下来，之后用 `gar` 或桌面版都能看到。
+浏览器会自动打开 Google 登录页，授权完成后 RT 就在变量里了（屏幕上不显示，`echo "$RT"` 查看）。之后那行「检测账号额度」是账号本身的检测结果，就算显示「无资格」或「受限」，RT 也已经拿到了。账号同时会保存下来，之后用 `gar` 或桌面版都能看到。
 
 **安装命令行 `gar`**：
 
@@ -107,7 +107,7 @@ gar path                      数据文件位置
 - **一键授权提取 RT**：默认浏览器打开 Google 登录页，同意后 RT 自动保存。本地起一个随机端口的回调服务，授权码只在本机流转。授权弹窗里也能复制授权链接，换别的浏览器 / Chrome 档案登录。
 - **重新授权**：RT 失效时对单个账号点「重新授权」，带上 `login_hint` 直接定位到这个邮箱，新 RT 按邮箱覆盖旧的。
 - **用量检测**：每个额度分组（Gemini、Claude / GPT-OSS 等）的 **5 小时** 与 **7 天** 窗口剩余比例和重置倒计时，每个模型的剩余额度，账号套餐（FREE / PRO / ULTRA）与 Project ID。
-- **状态识别**：「正常」「RT 失效」（`invalid_grant`，需要重新授权）、「受限」（403：封禁 / 需要验证 / 地区不支持；需要验证时会给出「去 Google 验证账号」的链接）和「检测失败」（网络等临时问题）。
+- **状态识别**：「正常」「RT 失效」（`invalid_grant`，需要重新授权）、「受限」（403：封禁 / 需要验证；需要验证时会给出「去 Google 验证账号」的链接）、「无资格」（RT 有效，但 Google 不给这个账号分配 Antigravity 套餐，比如账号地区不支持 `UNSUPPORTED_LOCATION`）和「检测失败」（网络等临时问题）。
 - **账号管理**：搜索、按 5h / 7d 余量排序、批量检测、备注、归档 / 取消归档、删除。
 - **复制与导出**：复制 RT、Access Token 或 JSON；批量复制 RT；导出为 `antigravity_tokens.json`、完整 JSON、纯文本或 CSV。
 - **导入**：粘贴 RT 或导入文件，每个 RT 先向 Google 验证，再按邮箱合并去重。

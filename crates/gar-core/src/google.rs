@@ -212,6 +212,8 @@ pub struct ProjectInfo {
     /// normalized: FREE / PRO / ULTRA / raw id
     pub tier: Option<String>,
     pub raw_tier: Option<String>,
+    /// `ineligibleTiers[].reasonCode` (e.g. UNSUPPORTED_LOCATION) when no tier is granted
+    pub ineligible: Vec<String>,
 }
 
 pub async fn load_code_assist(access_token: &str) -> Result<ProjectInfo, ApiError> {
@@ -234,8 +236,26 @@ pub async fn load_code_assist(access_token: &str) -> Result<ProjectInfo, ApiErro
             .map(String::from)
     };
     let raw_tier = tier_id("paidTier").or_else(|| tier_id("currentTier"));
-    let tier = Some(normalize_tier(raw_tier.as_deref().unwrap_or("free-tier")));
-    Ok(ProjectInfo { project_id, tier, raw_tier })
+    let ineligible: Vec<String> = v
+        .get("ineligibleTiers")
+        .and_then(|x| x.as_array())
+        .map(|a| {
+            a.iter()
+                .filter_map(|t| {
+                    t.get("reasonCode")
+                        .or_else(|| t.get("reasonMessage"))
+                        .and_then(|x| x.as_str())
+                        .map(String::from)
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let tier = match (&raw_tier, ineligible.is_empty()) {
+        (Some(r), _) => Some(normalize_tier(r)),
+        (None, true) => Some("FREE".to_string()),
+        (None, false) => None,
+    };
+    Ok(ProjectInfo { project_id, tier, raw_tier, ineligible })
 }
 
 fn normalize_tier(raw: &str) -> String {
@@ -396,6 +416,18 @@ fn forbidden_message(body: &str) -> String {
         Some(url) => format!("{msg} 验证链接：{url}"),
         None => msg,
     }
+}
+
+/// Human explanation for an `ineligibleTiers` reason code.
+pub fn explain_ineligible(code: &str) -> String {
+    let why = match code {
+        "UNSUPPORTED_LOCATION" => "该账号所在地区不支持 Antigravity（Google 会按账号关联的国家/地区和网络出口判断）",
+        "INELIGIBLE_ACCOUNT" | "INELIGIBLE_USER" => "该账号不符合 Antigravity 的使用条件",
+        "RESTRICTED_AGE" => "账号年龄限制，不符合使用条件",
+        "DASHER_USER" | "WORKSPACE_USER" => "Workspace 账号需要管理员开通",
+        _ => "Google 判定该账号暂时无法使用 Antigravity",
+    };
+    format!("{why}（{code}）。RT 本身有效，只是这个账号拿不到额度")
 }
 
 fn short(s: &str) -> String {

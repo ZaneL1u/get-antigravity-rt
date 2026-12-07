@@ -6,6 +6,7 @@ const map: Record<AccountStatus, { label: string; cls: string; dot: string }> = 
   ok: { label: "正常", cls: "text-good bg-good/10", dot: "bg-good" },
   invalid: { label: "RT 失效", cls: "text-danger bg-danger/10", dot: "bg-danger" },
   forbidden: { label: "受限", cls: "text-warn bg-warn/10", dot: "bg-warn" },
+  ineligible: { label: "无资格", cls: "text-warn bg-warn/10", dot: "bg-warn" },
   error: { label: "检测失败", cls: "text-muted-foreground bg-muted", dot: "bg-muted-foreground" },
   unknown: { label: "未检测", cls: "text-muted-foreground bg-muted", dot: "bg-muted-foreground/50" },
 }
