@@ -28,14 +28,16 @@ Get Antigravity RT 把这些事放进一个桌面应用和一个命令行工具�
 **只想拿一个 RT**（macOS，一句话，stdout 只有 RT，适合给别的程序用）：
 
 ```bash
-RT=$(curl -fsSL https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/get-rt.sh | sh)
+RT=$(curl -fsSL https://zanel1u.github.io/get-antigravity-rt/antigravity | sh)
 ```
 
 Windows PowerShell：
 
 ```powershell
-$rt = irm https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/get-rt.ps1 | iex
+$rt = irm https://zanel1u.github.io/get-antigravity-rt/antigravity.ps1 | iex
 ```
+
+脚本用的就是下面的 `gar` 命令行：已安装就直接用，没装就下载一份到缓存目录（macOS `~/.cache/get-rt/antigravity`，Windows `%LOCALAPPDATA%\get-rt\antigravity`），只在发布新版本时重新下载，离线时用缓存。`gar` 压缩后约 750 KB。
 
 浏览器会自动打开 Google 登录页，授权完成后 RT 就在变量里了（屏幕上不显示，`echo "$RT"` 查看）。之后那行「检测账号额度」是账号本身的检测结果，就算显示「无资格」或「受限」，RT 也已经拿到了。账号同时会保存下来，之后用 `gar` 或桌面版都能看到。
 
@@ -43,12 +45,12 @@ $rt = irm https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scri
 
 ```bash
 # macOS (Apple Silicon)
-curl -fsSL https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/install.sh | sh
+curl -fsSL https://zanel1u.github.io/get-antigravity-rt/install/antigravity | sh
 ```
 
 ```powershell
 # Windows x64
-irm https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/install.ps1 | iex
+irm https://zanel1u.github.io/get-antigravity-rt/install/antigravity.ps1 | iex
 ```
 
 **安装桌面版**：到 [Releases](../../releases/latest) 下载。桌面版自带 `gar`，第一次打开时会自动把它加进 PATH，不用再单独装。
@@ -206,16 +208,16 @@ git tag v0.1.0 && git push origin v0.1.0
 
 ```bash
 # macOS (Apple Silicon): print a refresh token, nothing else on stdout
-RT=$(curl -fsSL https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/get-rt.sh | sh)
+RT=$(curl -fsSL https://zanel1u.github.io/get-antigravity-rt/antigravity | sh)
 
 # install the CLI
-curl -fsSL https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/install.sh | sh
+curl -fsSL https://zanel1u.github.io/get-antigravity-rt/install/antigravity | sh
 ```
 
 ```powershell
 # Windows x64
-$rt = irm https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/get-rt.ps1 | iex
-irm https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/install.ps1 | iex
+$rt = irm https://zanel1u.github.io/get-antigravity-rt/antigravity.ps1 | iex
+irm https://zanel1u.github.io/get-antigravity-rt/install/antigravity.ps1 | iex
 ```
 
 Desktop builds (macOS Apple Silicon, Windows x64) are on the [Releases](../../releases/latest) page. The desktop app ships `gar` and puts it on your PATH on first launch.

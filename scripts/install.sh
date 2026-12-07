@@ -4,12 +4,10 @@
 set -eu
 
 REPO="ZaneL1u/get-antigravity-rt"
-os=$(uname -s)
-arch=$(uname -m)
-case "$os-$arch" in
+case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) asset="gar-darwin-arm64" ;;
   *)
-    echo "暂只提供 macOS Apple Silicon 与 Windows x64 版本（当前 $os-$arch）。" >&2
+    echo "暂只提供 macOS Apple Silicon 与 Windows x64 版本（当前 $(uname -s)-$(uname -m)）。" >&2
     echo "Windows: irm https://raw.githubusercontent.com/$REPO/main/scripts/install.ps1 | iex" >&2
     exit 1 ;;
 esac
@@ -29,12 +27,12 @@ if [ -L "$dir/gar" ]; then
 fi
 
 tmp=$(mktemp)
-echo "下载 $asset ..." >&2
-curl -fsSL "https://github.com/$REPO/releases/latest/download/$asset" -o "$tmp"
+echo "下载 gar（约 750 KB）..." >&2
+curl -fsSL "https://github.com/$REPO/releases/latest/download/$asset.gz" | gunzip > "$tmp"
 chmod +x "$tmp"
 mv "$tmp" "$dir/gar"
 xattr -d com.apple.quarantine "$dir/gar" 2>/dev/null || true
-echo "✓ 已安装 gar 到 $dir/gar" >&2
+echo "✓ 已安装 $("$dir/gar" --version) 到 $dir/gar" >&2
 
 case ":$PATH:" in
   *":$dir:"*) ;;

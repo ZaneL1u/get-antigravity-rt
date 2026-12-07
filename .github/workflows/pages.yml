@@ -1,0 +1,52 @@
+name: Pages
+
+# Hosts the one-liner entry scripts:
+#   <site>/antigravity              -> scripts/get-rt.sh
+#   <site>/antigravity.ps1          -> scripts/get-rt.ps1
+#   <site>/install/antigravity      -> scripts/install.sh
+#   <site>/install/antigravity.ps1  -> scripts/install.ps1
+# Put a custom domain in site/CNAME (e.g. getkey.sh) to serve them from the root.
+
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/**", "site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build site
+        run: |
+          mkdir -p _site/install
+          cp scripts/get-rt.sh   _site/antigravity
+          cp scripts/get-rt.ps1  _site/antigravity.ps1
+          cp scripts/install.sh  _site/install/antigravity
+          cp scripts/install.ps1 _site/install/antigravity.ps1
+          if [ -f site/CNAME ]; then
+            cp site/CNAME _site/CNAME
+            base="https://$(cat site/CNAME)"
+          else
+            base="https://zanel1u.github.io/get-antigravity-rt"
+          fi
+          sed "s#__BASE__#$base#g" site/index.html > _site/index.html
+          touch _site/.nojekyll
+          ls -R _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+      - id: deployment
+        uses: actions/deploy-pages@v4

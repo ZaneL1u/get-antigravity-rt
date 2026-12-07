@@ -59,15 +59,15 @@ jobs:
             ## 只要命令行
             ```bash
             # macOS
-            curl -fsSL https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/install.sh | sh
+            curl -fsSL https://zanel1u.github.io/get-antigravity-rt/install/antigravity | sh
             # 一句话直接拿 RT
-            RT=$(curl -fsSL https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/get-rt.sh | sh)
+            RT=$(curl -fsSL https://zanel1u.github.io/get-antigravity-rt/antigravity | sh)
             ```
             ```powershell
             # Windows
-            irm https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/install.ps1 | iex
+            irm https://zanel1u.github.io/get-antigravity-rt/install/antigravity.ps1 | iex
             ```
-            或直接下载 `gar-darwin-arm64` / `gar-windows-amd64.exe`。
+            或直接下载 `gar-darwin-arm64(.gz)` / `gar-windows-amd64.exe`。
           releaseDraft: false
           prerelease: false
           args: --target ${{ matrix.target }}
@@ -78,4 +78,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp "target/${{ matrix.target }}/release/${{ matrix.cli_bin }}" "${{ matrix.cli_asset }}"
-          gh release upload "${{ github.ref_name }}" "${{ matrix.cli_asset }}" --clobber
+          gzip -9 -k "${{ matrix.cli_asset }}"
+          gh release upload "${{ github.ref_name }}" "${{ matrix.cli_asset }}" "${{ matrix.cli_asset }}.gz" --clobber

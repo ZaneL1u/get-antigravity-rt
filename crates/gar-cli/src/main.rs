@@ -170,10 +170,29 @@ fn pick(store: &Store, email: Option<&str>) -> Result<Account, String> {
     }
 }
 
+/// Copy via the OS clipboard tool (pbcopy / clip.exe / wl-copy / xclip) — no GUI deps.
 pub fn copy_to_clipboard(text: &str) -> Result<(), String> {
-    arboard::Clipboard::new()
-        .and_then(|mut c| c.set_text(text.to_string()))
-        .map_err(|e| format!("复制到剪贴板失败：{e}"))
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let candidates: &[(&str, &[&str])] = if cfg!(target_os = "macos") {
+        &[("pbcopy", &[])]
+    } else if cfg!(windows) {
+        &[("clip", &[])]
+    } else {
+        &[("wl-copy", &[]), ("xclip", &["-selection", "clipboard"]), ("xsel", &["--clipboard", "--input"])]
+    };
+    for (cmd, args) in candidates {
+        let Ok(mut child) = Command::new(cmd).args(*args).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() else {
+            continue;
+        };
+        if let Some(mut stdin) = child.stdin.take() {
+            let _ = stdin.write_all(text.as_bytes());
+        }
+        if child.wait().map(|s| s.success()).unwrap_or(false) {
+            return Ok(());
+        }
+    }
+    Err("复制到剪贴板失败：找不到系统剪贴板工具".into())
 }
 
 pub async fn login(store: &Store, cache: &TokenCache, hint: Option<String>, no_open: bool, json: bool) -> Result<(), String> {
