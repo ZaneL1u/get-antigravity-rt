@@ -3,7 +3,7 @@ import type { Account } from "./api"
 export type ExportFormat = "agy" | "full" | "txt" | "csv"
 
 export const exportFormats: { value: ExportFormat; label: string; ext: string; desc: string }[] = [
-  { value: "agy", label: "antigravity_tokens.json", ext: "json", desc: "与 antigravity-oauth 原版格式兼容" },
+  { value: "agy", label: "antigravity_tokens.json", ext: "json", desc: "通用的多账号 token 文件格式" },
   { value: "full", label: "完整 JSON", ext: "json", desc: "含套餐、额度、备注、归档状态" },
   { value: "txt", label: "纯文本 RT", ext: "txt", desc: "每行一个 refresh_token" },
   { value: "csv", label: "CSV", ext: "csv", desc: "email, refresh_token, tier, status" },

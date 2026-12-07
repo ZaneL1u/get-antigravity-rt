@@ -18,7 +18,7 @@ Tauri v2 · React 19 · shadcn/ui (Base UI) · Tailwind CSS v4
 
 ## 中文
 
-这个项目是 [kknd0/antigravity-oauth](https://github.com/kknd0/antigravity-oauth) 的 GUI 扩展版。原项目是一个命令行 / 网页小工具，授权一次拿一个 refresh token（下文简称 RT）存进 `antigravity_tokens.json`。账号一多就会遇到几个问题：哪个 RT 还能用、哪个号的额度快用完了、哪个号被风控了，都得自己一个个去试。
+手上 Antigravity 账号一多，refresh token（下文简称 RT）就很难管：哪个 RT 还能用、哪个号的额度快用完了、哪个号被风控了，都得自己一个个去试。
 
 Get Antigravity RT 把这些事放进一个桌面应用里：点一下授权，RT 自动进列表，随后自动检测账号状态和各窗口剩余额度。
 
@@ -34,7 +34,7 @@ Get Antigravity RT 把这些事放进一个桌面应用里：点一下授权，R
 - **状态识别**：自动区分「正常」「RT 失效」（`invalid_grant`，需要重新授权）、「受限」（403：封禁、需要验证、地区不支持）和「检测失败」（网络等临时问题）。
 - **账号管理**：搜索、按 5h / 7d 余量排序、批量检测、备注、归档 / 取消归档、删除。
 - **复制与导出**：一键复制单个 RT、Access Token（自动用 RT 换取，约 1 小时有效）或 JSON；批量复制选中账号的 RT；导出为
-  - `antigravity_tokens.json`（与原版格式兼容）
+  - `antigravity_tokens.json`（通用的多账号 token 文件格式）
   - 完整 JSON（含套餐、额度、备注、归档状态）
   - 纯文本（每行一个 RT）
   - CSV
@@ -83,7 +83,7 @@ xattr -cr "/Applications/Get Antigravity RT.app"
 
 ### 工作原理
 
-1. 授权：使用 Antigravity 桌面客户端的公开 OAuth Client（与原项目、Antigravity-Manager 相同），`access_type=offline` + `prompt=consent` 换取 refresh token。回调地址是 `http://localhost:<随机端口>/oauth-callback`。
+1. 授权：使用 Antigravity 桌面客户端的公开 OAuth Client，`access_type=offline` + `prompt=consent` 换取 refresh token。回调地址是 `http://localhost:<随机端口>/oauth-callback`。
 2. 识别账号：用 access token 调 Google `userinfo` 拿邮箱、昵称、头像。
 3. 用量检测（每个接口都按 Daily → Sandbox → Prod 端点依次回退）：
    - `v1internal:loadCodeAssist`：拿 Project ID 与套餐；
@@ -160,7 +160,7 @@ git tag v0.1.0 && git push origin v0.1.0
 
 ## English
 
-**Get Antigravity RT** is a desktop GUI built on top of [kknd0/antigravity-oauth](https://github.com/kknd0/antigravity-oauth). Click once to sign in with Google and grab your Antigravity OAuth **refresh token**, then manage all your accounts in one place.
+**Get Antigravity RT** is a desktop app for Antigravity accounts. Click once to sign in with Google and grab your Antigravity OAuth **refresh token**, then manage all your accounts in one place.
 
 ### Features
 
@@ -169,7 +169,7 @@ git tag v0.1.0 && git push origin v0.1.0
 - Usage check: **5-hour** and **7-day** windows per quota group, per-model remaining quota, reset countdowns, plan tier (FREE / PRO / ULTRA).
 - Status detection: OK / RT revoked (`invalid_grant`) / restricted (403) / transient error.
 - Search, sort by 5h / 7d remaining, batch check, notes, archive, delete.
-- Copy RT / access token / JSON; export as `antigravity_tokens.json` (compatible with the original tool), full JSON, plain text or CSV.
+- Copy RT / access token / JSON; export as `antigravity_tokens.json` (common multi-account token file), full JSON, plain text or CSV.
 - Import refresh tokens from text, `antigravity_tokens.json`, JSON or CSV — each token is verified before being saved.
 - Dark / light theme, auto-check on launch, keyboard shortcuts.
 
