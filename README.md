@@ -28,13 +28,13 @@ Get Antigravity RT 把这些事放进一个桌面应用和一个命令行工具�
 **只想拿一个 RT**（macOS，一句话，stdout 只有 RT，适合给别的程序用）：
 
 ```bash
-RT=$(curl -fsSL https://zanel1u.github.io/get-antigravity-rt/antigravity | sh)
+RT=$(curl -fsSL getkey.sh/antigravity | sh)
 ```
 
 Windows PowerShell：
 
 ```powershell
-$rt = irm https://zanel1u.github.io/get-antigravity-rt/antigravity.ps1 | iex
+$rt = irm getkey.sh/antigravity.ps1 | iex
 ```
 
 脚本用的就是下面的 `gar` 命令行：已安装就直接用，没装就下载一份到缓存目录（macOS `~/.cache/get-rt/antigravity`，Windows `%LOCALAPPDATA%\get-rt\antigravity`），只在发布新版本时重新下载，离线时用缓存。`gar` 压缩后约 750 KB。
@@ -45,12 +45,12 @@ $rt = irm https://zanel1u.github.io/get-antigravity-rt/antigravity.ps1 | iex
 
 ```bash
 # macOS (Apple Silicon)
-curl -fsSL https://zanel1u.github.io/get-antigravity-rt/install/antigravity | sh
+curl -fsSL getkey.sh/install/antigravity | sh
 ```
 
 ```powershell
 # Windows x64
-irm https://zanel1u.github.io/get-antigravity-rt/install/antigravity.ps1 | iex
+irm getkey.sh/install/antigravity.ps1 | iex
 ```
 
 **安装桌面版**：到 [Releases](../../releases/latest) 下载。桌面版自带 `gar`，第一次打开时会自动把它加进 PATH，不用再单独装。
@@ -177,7 +177,7 @@ crates/gar-core/      共享核心：OAuth、额度接口、账号存储（加�
 crates/gar-cli/       命令行 gar（clap + ratatui TUI）
 src-tauri/            桌面版后端（Tauri 命令、文件监听、自动安装 gar）
 src/                  桌面版前端（React + shadcn/ui on Base UI + Tailwind v4）
-scripts/              一键安装 / 拿 RT 的脚本，sidecar 构建脚本
+scripts/              一键安装 / 拿 RT 的脚本（由 getkey.sh 托管）、sidecar 构建脚本
 ```
 
 ### 发布
@@ -208,16 +208,16 @@ git tag v0.1.0 && git push origin v0.1.0
 
 ```bash
 # macOS (Apple Silicon): print a refresh token, nothing else on stdout
-RT=$(curl -fsSL https://zanel1u.github.io/get-antigravity-rt/antigravity | sh)
+RT=$(curl -fsSL getkey.sh/antigravity | sh)
 
 # install the CLI
-curl -fsSL https://zanel1u.github.io/get-antigravity-rt/install/antigravity | sh
+curl -fsSL getkey.sh/install/antigravity | sh
 ```
 
 ```powershell
 # Windows x64
-$rt = irm https://zanel1u.github.io/get-antigravity-rt/antigravity.ps1 | iex
-irm https://zanel1u.github.io/get-antigravity-rt/install/antigravity.ps1 | iex
+$rt = irm getkey.sh/antigravity.ps1 | iex
+irm getkey.sh/install/antigravity.ps1 | iex
 ```
 
 Desktop builds (macOS Apple Silicon, Windows x64) are on the [Releases](../../releases/latest) page. The desktop app ships `gar` and puts it on your PATH on first launch.

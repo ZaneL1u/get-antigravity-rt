@@ -1,0 +1,24 @@
+name: Sync getkey.sh
+
+# getkey.sh (github.com/ZaneL1u/getkey.sh) pulls scripts/ from this repo and redeploys every 30 min.
+# If the GETKEY_DISPATCH_TOKEN secret (a token with write access to that repo) is set,
+# changes go live right away instead.
+
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/**"]
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger getkey.sh deploy
+        env:
+          GH_TOKEN: ${{ secrets.GETKEY_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "GETKEY_DISPATCH_TOKEN not set; getkey.sh will pick up the change within 30 minutes."
+            exit 0
+          fi
+          gh api repos/ZaneL1u/getkey.sh/dispatches -f event_type=deploy

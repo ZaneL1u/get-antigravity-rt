@@ -1,6 +1,6 @@
 #!/bin/sh
 # Install gar — Get Antigravity RT CLI (macOS Apple Silicon)
-#   curl -fsSL https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/install.sh | sh
+#   curl -fsSL getkey.sh/install/antigravity | sh
 set -eu
 
 REPO="ZaneL1u/get-antigravity-rt"
@@ -8,7 +8,7 @@ case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) asset="gar-darwin-arm64" ;;
   *)
     echo "暂只提供 macOS Apple Silicon 与 Windows x64 版本（当前 $(uname -s)-$(uname -m)）。" >&2
-    echo "Windows: irm https://raw.githubusercontent.com/$REPO/main/scripts/install.ps1 | iex" >&2
+    echo "Windows: irm getkey.sh/install/antigravity.ps1 | iex" >&2
     exit 1 ;;
 esac
 

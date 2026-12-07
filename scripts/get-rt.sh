@@ -1,6 +1,6 @@
 #!/bin/sh
 # 一句话拿到 Antigravity refresh token（stdout 只输出 RT）：
-#   RT=$(curl -fsSL https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/get-rt.sh | sh)
+#   RT=$(curl -fsSL getkey.sh/antigravity | sh)
 # 传参数给 gar login，比如输出 JSON：  ... | sh -s -- --json
 #
 # 用的是 gar 命令行：已安装就直接用；没装就下载到缓存目录（只在新版本发布时重新下载，离线也能用缓存）。

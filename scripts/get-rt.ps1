@@ -1,5 +1,5 @@
 # 一句话拿到 Antigravity refresh token（输出只有 RT）：
-#   $rt = irm https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/get-rt.ps1 | iex
+#   $rt = irm getkey.sh/antigravity.ps1 | iex
 # 已安装 gar 就直接用；没装就下载到缓存目录（只在新版本发布时重新下载，离线也能用缓存）。
 $ErrorActionPreference = 'Stop'
 $repo = 'ZaneL1u/get-antigravity-rt'

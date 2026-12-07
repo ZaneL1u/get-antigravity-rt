@@ -1,5 +1,5 @@
 # Install gar — Get Antigravity RT CLI (Windows x64)
-#   irm https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/install.ps1 | iex
+#   irm getkey.sh/install/antigravity.ps1 | iex
 $ErrorActionPreference = 'Stop'
 $repo = 'ZaneL1u/get-antigravity-rt'
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\gar'
