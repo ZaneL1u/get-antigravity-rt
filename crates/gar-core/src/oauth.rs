@@ -84,7 +84,7 @@ pub async fn wait(flow: PendingFlow) -> Result<TokenResponse, String> {
 
         return match google::exchange_code(&code, &redirect_uri).await {
             Ok(tokens) => {
-                let _ = respond(&mut sock, 200, &page(true, "已拿到 refresh token，回到 Get Antigravity RT 查看即可。")).await;
+                let _ = respond(&mut sock, 200, &page(true, "已拿到 refresh token，回到 Get Antigravity RT 或终端查看即可。")).await;
                 Ok(tokens)
             }
             Err(e) => {

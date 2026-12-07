@@ -1,0 +1,21 @@
+[package]
+name = "gar-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared core of Get Antigravity RT: OAuth, quota checks, account store"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+url = "2"
+thiserror = "2"
+dirs = "6"
+
+[dev-dependencies]
+tokio = { workspace = true }

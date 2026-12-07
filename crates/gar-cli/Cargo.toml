@@ -1,0 +1,21 @@
+[package]
+name = "gar-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "gar - Get Antigravity RT command line"
+
+[[bin]]
+name = "gar"
+path = "src/main.rs"
+
+[dependencies]
+gar-core = { path = "../gar-core" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+clap = { version = "4", features = ["derive"] }
+ratatui = "0.29"
+arboard = { version = "3", default-features = false }
+open = "5"

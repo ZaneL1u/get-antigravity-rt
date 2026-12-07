@@ -59,6 +59,12 @@ export interface ImportResult {
   failed: { token: string; error: string }[]
 }
 
+export interface CliStatus {
+  installed: boolean
+  path?: string | null
+  message: string
+}
+
 export const api = {
   listAccounts: () => invoke<Account[]>("list_accounts"),
   dataPath: () => invoke<string>("data_path"),
@@ -73,4 +79,6 @@ export const api = {
   getAccessToken: (id: string) => invoke<string>("get_access_token", { id }),
   writeTextFile: (path: string, contents: string) => invoke<void>("write_text_file", { path, contents }),
   readTextFile: (path: string) => invoke<string>("read_text_file", { path }),
+  cliStatus: () => invoke<CliStatus>("cli_status"),
+  installCli: () => invoke<CliStatus>("install_cli"),
 }

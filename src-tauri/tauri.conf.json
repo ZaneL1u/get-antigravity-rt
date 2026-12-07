@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "identifier": "io.github.get-antigravity-rt",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "node scripts/build-sidecar.mjs && pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "node scripts/build-sidecar.mjs --release && pnpm build",
     "frontendDist": "../dist"
   },
   "app": {
@@ -36,6 +36,9 @@
       "icons/icon.ico"
     ],
     "category": "DeveloperTool",
-    "shortDescription": "Extract & manage Antigravity refresh tokens"
+    "shortDescription": "Extract & manage Antigravity refresh tokens",
+    "externalBin": [
+      "binaries/gar"
+    ]
   }
 }

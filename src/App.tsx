@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ThemeProvider, useTheme } from "@/lib/theme"
 import { writeText } from "@tauri-apps/plugin-clipboard-manager"
+import { listen } from "@tauri-apps/api/event"
 import { toast } from "sonner"
 import {
   ArchiveIcon,
@@ -18,6 +19,7 @@ import {
   RefreshCwIcon,
   SearchIcon,
   SunIcon,
+  TerminalIcon,
   Trash2Icon,
   XIcon,
 } from "lucide-react"
@@ -52,7 +54,7 @@ import { AccountDetail } from "@/components/account-detail"
 import { OAuthDialog, type OAuthRequest } from "@/components/oauth-dialog"
 import { ImportDialog } from "@/components/import-dialog"
 import { ExportDialog } from "@/components/export-dialog"
-import { api, type Account } from "@/lib/api"
+import { api, type Account, type CliStatus } from "@/lib/api"
 import { serialize } from "@/lib/transfer"
 import { summarizeGroups } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -179,6 +181,19 @@ function Main() {
       }
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // 与 gar CLI 同步：accounts.json 变化时重新加载
+  useEffect(() => {
+    if (import.meta.env.VITE_DEMO === "1") return
+    let un: (() => void) | undefined
+    listen("store-changed", () => reload()).then((f) => (un = f))
+    return () => un?.()
+  }, [reload])
+
+  const [cli, setCli] = useState<CliStatus | null>(null)
+  useEffect(() => {
+    api.cliStatus().then(setCli).catch(() => {})
   }, [])
 
   // keyboard shortcuts
@@ -348,6 +363,7 @@ function Main() {
             />
           </label>
           <ThemeToggle />
+          <CliCard status={cli} onCopy={copy} onInstall={async () => setCli(await api.installCli())} />
           <button
             className="flex w-full items-center gap-1.5 text-left text-muted-foreground hover:text-foreground"
             title={dataPath}
@@ -573,6 +589,42 @@ function Logo() {
         <path d="m6 11 6-6 6 6" />
         <circle cx="12" cy="20" r="0.6" fill="currentColor" />
       </svg>
+    </div>
+  )
+}
+
+function CliCard({
+  status,
+  onCopy,
+  onInstall,
+}: {
+  status: CliStatus | null
+  onCopy: (t: string, label: string) => void
+  onInstall: () => void
+}) {
+  if (!status) return null
+  return (
+    <div className="rounded-lg border border-sidebar-border bg-foreground/[0.03] p-2.5">
+      <div className="flex items-center gap-1.5 text-foreground">
+        <TerminalIcon className="size-3.5" />
+        <span className="font-medium">命令行 gar</span>
+        <span className={cn("ml-auto size-1.5 rounded-full", status.installed ? "bg-good" : "bg-muted-foreground/50")} />
+      </div>
+      <div className="mt-1 text-[11px] leading-relaxed text-muted-foreground" title={status.path ?? undefined}>
+        {status.message}
+      </div>
+      {status.installed ? (
+        <button
+          onClick={() => onCopy("gar ls", "命令 gar ls")}
+          className="mt-1.5 w-full rounded bg-foreground/[0.06] px-2 py-1 text-left font-mono text-[11px] text-foreground/80 hover:bg-foreground/10"
+        >
+          $ gar ls
+        </button>
+      ) : (
+        <Button size="xs" variant="outline" className="mt-1.5 w-full" onClick={onInstall}>
+          重试安装
+        </Button>
+      )}
     </div>
   )
 }

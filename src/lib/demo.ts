@@ -84,6 +84,9 @@ export async function demoInvoke<T>(cmd: string, args?: Record<string, unknown>)
       return undefined as T
     case "get_access_token":
       return "ya29.demo-access-token" as T
+    case "cli_status":
+    case "install_cli":
+      return { installed: true, path: "/usr/local/bin/gar", message: "已安装" } as T
     case "oauth_start":
       return "https://accounts.google.com/o/oauth2/v2/auth?demo=1" as T
     case "oauth_wait":

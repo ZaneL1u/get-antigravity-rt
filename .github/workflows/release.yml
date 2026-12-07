@@ -15,22 +15,16 @@ jobs:
       matrix:
         include:
           - platform: macos-latest
-            args: --target aarch64-apple-darwin
-          - platform: macos-latest
-            args: --target x86_64-apple-darwin
+            target: aarch64-apple-darwin
+            cli_asset: gar-darwin-arm64
+            cli_bin: gar
           - platform: windows-latest
-            args: ""
-          - platform: ubuntu-22.04
-            args: ""
+            target: x86_64-pc-windows-msvc
+            cli_asset: gar-windows-amd64.exe
+            cli_bin: gar.exe
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install Linux deps
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
       - uses: pnpm/action-setup@v4
         with:
@@ -43,21 +37,45 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.target }}
 
       - uses: swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri -> target
 
       - run: pnpm install --frozen-lockfile
 
+      # GUI (bundles gar as a sidecar via beforeBuildCommand)
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "Get Antigravity RT ${{ github.ref_name }}"
-          releaseBody: "下载对应平台的安装包。macOS 若提示「已损坏」，执行 `xattr -cr \"/Applications/Get Antigravity RT.app\"`。"
+          releaseBody: |
+            ## 桌面版（自带 `gar` 命令行，安装后自动加入 PATH）
+            - **macOS (Apple Silicon)**：`Get.Antigravity.RT_*_aarch64.dmg`
+              首次打开如提示「已损坏」，执行 `xattr -cr "/Applications/Get Antigravity RT.app"`
+            - **Windows x64**：`Get.Antigravity.RT_*_x64-setup.exe`（或 `.msi`）
+
+            ## 只要命令行
+            ```bash
+            # macOS
+            curl -fsSL https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/install.sh | sh
+            # 一句话直接拿 RT
+            RT=$(curl -fsSL https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/get-rt.sh | sh)
+            ```
+            ```powershell
+            # Windows
+            irm https://raw.githubusercontent.com/ZaneL1u/get-antigravity-rt/main/scripts/install.ps1 | iex
+            ```
+            或直接下载 `gar-darwin-arm64` / `gar-windows-amd64.exe`。
           releaseDraft: false
           prerelease: false
-          args: ${{ matrix.args }}
+          args: --target ${{ matrix.target }}
+
+      - name: Upload standalone CLI
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp "target/${{ matrix.target }}/release/${{ matrix.cli_bin }}" "${{ matrix.cli_asset }}"
+          gh release upload "${{ github.ref_name }}" "${{ matrix.cli_asset }}" --clobber

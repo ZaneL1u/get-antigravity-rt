@@ -97,10 +97,19 @@ async fn token_request(form: &[(&str, &str)]) -> Result<TokenResponse, ApiError>
     let status = res.status();
     let body = res.text().await.unwrap_or_default();
     if !status.is_success() {
+        let msg = serde_json::from_str::<Value>(&body)
+            .ok()
+            .map(|v| {
+                let e = v.get("error").and_then(|x| x.as_str()).unwrap_or("");
+                let d = v.get("error_description").and_then(|x| x.as_str()).unwrap_or("");
+                if d.is_empty() { e.to_string() } else { format!("{e}: {d}") }
+            })
+            .filter(|m| !m.is_empty())
+            .unwrap_or_else(|| short(&body));
         if body.contains("invalid_grant") || body.contains("unauthorized_client") {
-            return Err(ApiError::InvalidGrant(short(&body)));
+            return Err(ApiError::InvalidGrant(msg));
         }
-        return Err(ApiError::Other(format!("HTTP {status}: {}", short(&body))));
+        return Err(ApiError::Other(format!("HTTP {status}: {msg}")));
     }
     serde_json::from_str(&body).map_err(|e| ApiError::Other(format!("解析 token 响应失败：{e}")))
 }
@@ -184,7 +193,7 @@ async fn post_with_fallback(
                         .map_err(|e| ApiError::Other(format!("解析响应失败：{e}")));
                 }
                 if status == reqwest::StatusCode::FORBIDDEN {
-                    return Err(ApiError::Forbidden(extract_message(&body)));
+                    return Err(ApiError::Forbidden(forbidden_message(&body)));
                 }
                 if status == reqwest::StatusCode::UNAUTHORIZED {
                     return Err(ApiError::Other(format!("401：{}", extract_message(&body))));
@@ -365,6 +374,28 @@ fn extract_message(body: &str) -> String {
                 .map(String::from)
         })
         .unwrap_or_else(|| short(body))
+}
+
+/// 403 message, plus Google's account verification link when present.
+fn forbidden_message(body: &str) -> String {
+    fn find_url(v: &Value) -> Option<String> {
+        match v {
+            Value::Object(o) => o.iter().find_map(|(k, x)| {
+                if k.eq_ignore_ascii_case("validation_url") || k.eq_ignore_ascii_case("validationUrl") {
+                    x.as_str().map(String::from)
+                } else {
+                    find_url(x)
+                }
+            }),
+            Value::Array(a) => a.iter().find_map(find_url),
+            _ => None,
+        }
+    }
+    let msg = extract_message(body);
+    match serde_json::from_str::<Value>(body).ok().as_ref().and_then(find_url) {
+        Some(url) => format!("{msg} 验证链接：{url}"),
+        None => msg,
+    }
 }
 
 fn short(s: &str) -> String {

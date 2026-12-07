@@ -19,8 +19,8 @@ jobs:
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
       - uses: swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri -> target
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: cargo check --manifest-path src-tauri/Cargo.toml
+      - run: node scripts/build-sidecar.mjs
+      - run: cargo clippy --workspace -- -D warnings
+      - run: cargo test -p gar-core

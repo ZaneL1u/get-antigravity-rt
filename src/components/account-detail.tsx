@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { AlertTriangleIcon, CopyIcon, EyeIcon, EyeOffIcon, RefreshCwIcon, ShieldCheckIcon } from "lucide-react"
+import { openUrl } from "@tauri-apps/plugin-opener"
+import { AlertTriangleIcon, CopyIcon, ExternalLinkIcon, EyeIcon, EyeOffIcon, RefreshCwIcon, ShieldCheckIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
@@ -35,6 +36,7 @@ export function AccountDetail({
 
   if (!a) return <Dialog open={false} />
 
+  const verifyUrl = a.last_error?.match(/https:\/\/\S+/)?.[0]
   const order = { "5h": 0, "7d": 1, other: 2 }
   const groups = (a.quota?.groups ?? []).filter((g) => g.buckets.length)
   const models = a.quota?.models ?? []
@@ -70,7 +72,14 @@ export function AccountDetail({
             {a.last_error && (
               <div className="flex gap-2 rounded-lg border border-danger/30 bg-danger/[0.07] p-3 text-xs text-danger">
                 <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
-                <span className="break-all selectable">{a.last_error}</span>
+                <div className="min-w-0 flex-1">
+                  <span className="break-all selectable">{a.last_error.replace(/\s*验证链接：\S+/, "")}</span>
+                  {verifyUrl && (
+                    <Button size="xs" variant="outline" className="mt-2 flex" onClick={() => openUrl(verifyUrl)}>
+                      <ExternalLinkIcon /> 去 Google 验证账号
+                    </Button>
+                  )}
+                </div>
               </div>
             )}
 
