@@ -28,7 +28,10 @@ fi
 
 tmp=$(mktemp)
 echo "下载 gar（约 750 KB）..." >&2
-curl -fsSL "https://github.com/$REPO/releases/latest/download/$asset.gz" | gunzip > "$tmp"
+base="https://github.com/$REPO/releases/latest/download/$asset"
+if ! curl -fsSL "$base.gz" 2>/dev/null | gunzip > "$tmp" 2>/dev/null; then
+  curl -fsSL "$base" -o "$tmp"   # 旧版本没有 .gz
+fi
 chmod +x "$tmp"
 mv "$tmp" "$dir/gar"
 xattr -d com.apple.quarantine "$dir/gar" 2>/dev/null || true

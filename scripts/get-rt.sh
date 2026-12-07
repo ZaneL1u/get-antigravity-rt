@@ -34,7 +34,10 @@ elif [ -n "$tag" ]; then
   log "下载 gar $tag（约 750 KB）..."
   tmp="$cache/.dl-$$"
   rm -rf "$tmp" && mkdir -p "$tmp"
-  curl -fsSL "https://github.com/$REPO/releases/download/$tag/$asset.gz" | gunzip > "$tmp/gar"
+  base="https://github.com/$REPO/releases/download/$tag/$asset"
+  if ! curl -fsSL "$base.gz" 2>/dev/null | gunzip > "$tmp/gar" 2>/dev/null; then
+    curl -fsSL "$base" -o "$tmp/gar"   # 旧版本没有 .gz
+  fi
   chmod +x "$tmp/gar"
   xattr -d com.apple.quarantine "$tmp/gar" 2>/dev/null || true
   rm -rf "$cache/$tag" && mv "$tmp" "$cache/$tag"
